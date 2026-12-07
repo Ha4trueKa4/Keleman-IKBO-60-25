@@ -15,6 +15,7 @@ from lark.exceptions import (UnexpectedCharacters, UnexpectedEOF,
 
 from errors import ConfigSyntaxError
 
+FIRST_LINE = 1
 GRAMMAR_PATH = os.path.join(os.path.dirname(__file__), "grammar.lark")
 
 TOKEN_NAMES = {
@@ -68,7 +69,7 @@ def describe_error(error, text):
     expected = describe_expected(error)
     if expected:
         message += "; ожидается: " + expected
-    if error.line > 0:
+    if error.line >= FIRST_LINE:
         message += "\n" + error.get_context(text).rstrip("\n")
     return message
 
