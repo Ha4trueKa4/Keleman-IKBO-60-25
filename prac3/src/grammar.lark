@@ -1,0 +1,35 @@
+// Грамматика учебного конфигурационного языка (вариант 15).
+// Программа: объявления констант, затем одно корневое значение.
+
+start: declaration* value
+
+declaration: _VAR NAME _ASSIGN value
+
+?value: NUMBER       -> number
+      | STRING       -> string
+      | dict
+      | const_ref
+
+dict: _DICT_OPEN [pair (_COMMA pair)* _COMMA?] _DICT_CLOSE
+pair: NAME _COLON value
+
+const_ref: _REF_OPEN NAME _REF_CLOSE
+
+_VAR: "var"
+_ASSIGN: ":="
+_DICT_OPEN: "(["
+_DICT_CLOSE: "])"
+_REF_OPEN: "$("
+_REF_CLOSE: ")"
+_COLON: ":"
+_COMMA: ","
+
+NAME: /[_a-zA-Z][_a-zA-Z0-9]*/
+NUMBER: /[+-]?\d+\.\d+/
+STRING: /@"[^"]*"/
+
+COMMENT: /<#[\s\S]*?#>/
+
+%import common.WS
+%ignore WS
+%ignore COMMENT
