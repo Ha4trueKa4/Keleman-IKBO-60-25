@@ -83,7 +83,8 @@ def describe_token(token):
 
 def describe_expected(error):
     """Вернуть отсортированный перечень ожидавшихся лексем."""
-    names = getattr(error, "expected", None) or getattr(
-        error, "allowed", None) or ()
+    names = (getattr(error, "accepts", None)
+             or getattr(error, "expected", None)
+             or getattr(error, "allowed", None) or ())
     readable = {TOKEN_NAMES.get(name, name) for name in names}
     return ", ".join(sorted(readable))
