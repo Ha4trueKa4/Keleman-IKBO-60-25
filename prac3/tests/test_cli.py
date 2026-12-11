@@ -100,6 +100,13 @@ class TestCommandLine(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("MISSING", result.stderr.decode("utf-8"))
 
+    def test_bom_input(self):
+        """Метка BOM в начале входа не мешает трансляции."""
+        result = run_cli("\ufeff([ a : 1.0 ])")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        output = yaml.safe_load(result.stdout.decode("utf-8"))
+        self.assertEqual(output, {"a": 1.0})
+
     def test_examples(self):
         """Все примеры из каталога examples транслируются без ошибок."""
         names = [n for n in os.listdir(EXAMPLES) if n.endswith(".conf")]

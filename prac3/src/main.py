@@ -27,8 +27,13 @@ def build_arg_parser():
 
 
 def use_utf8():
-    """Перевести стандартные потоки в UTF-8 (нужно для консоли Windows)."""
-    for stream in (sys.stdin, sys.stdout, sys.stderr):
+    """Перевести стандартные потоки в UTF-8 (нужно для консоли Windows).
+
+    Вход читается как ``utf-8-sig``: метка BOM в начале текста, которую
+    добавляют Блокнот и PowerShell, отбрасывается.
+    """
+    sys.stdin.reconfigure(encoding="utf-8-sig")
+    for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")
 
 
