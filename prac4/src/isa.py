@@ -1,0 +1,63 @@
+"""Система команд учебной виртуальной машины (УВМ), вариант 15.
+
+Каждая команда состоит из поля A (код операции, биты 0—5) и поля B,
+ширина которого зависит от команды. Модуль описывает форматы команд и
+промежуточное представление — список объектов Instruction.
+"""
+
+from dataclasses import dataclass
+
+OPCODE_BITS = 6
+COMMAND_SIZE = 5
+
+LOAD_CONST = 27
+READ_MEM = 10
+WRITE_MEM = 33
+SGN = 36
+
+
+@dataclass(frozen=True)
+class CommandSpec:
+    """Формат команды: имя, код операции и ширина поля B в битах."""
+
+    name: str
+    opcode: int
+    b_bits: int
+    signed: bool = False
+
+    def b_range(self):
+        """Вернуть допустимые границы (минимум, максимум) поля B."""
+        if self.signed:
+            half = 1 << (self.b_bits - 1)
+            return -half, half - 1
+        return 0, (1 << self.b_bits) - 1
+
+
+SPECS = {spec.opcode: spec for spec in (
+    CommandSpec("load_const", LOAD_CONST, 32, signed=True),
+    CommandSpec("read_mem", READ_MEM, 16),
+    CommandSpec("write_mem", WRITE_MEM, 23),
+    CommandSpec("sgn", SGN, 16),
+)}
+
+
+@dataclass(frozen=True)
+class Instruction:
+    """Команда в промежуточном представлении: поля A и B.
+
+    Поле line хранит номер строки исходного текста (0 — неизвестен) и
+    нужно только для сообщений об ошибках.
+    """
+
+    opcode: int
+    operand: int
+    line: int = 0
+
+    @property
+    def spec(self):
+        """Формат команды по её коду операции."""
+        return SPECS[self.opcode]
+
+    def fields(self):
+        """Вернуть поля в виде строки «A=..., B=...», как в спецификации."""
+        return f"A={self.opcode}, B={self.operand}"
