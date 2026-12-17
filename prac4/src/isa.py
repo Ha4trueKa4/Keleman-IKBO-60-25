@@ -8,6 +8,7 @@
 from dataclasses import dataclass
 
 OPCODE_BITS = 6
+OPCODE_MASK = (1 << OPCODE_BITS) - 1
 COMMAND_SIZE = 5
 
 LOAD_CONST = 27
@@ -77,6 +78,21 @@ def encode(instruction):
 def encode_program(program):
     """Перевести список команд в машинный код."""
     return b"".join(encode(instruction) for instruction in program)
+
+
+def decode(data):
+    """Перевести 5 байт машинного кода в команду Instruction.
+
+    Неизвестный код операции вызывает KeyError.
+    """
+    word = int.from_bytes(data, "little")
+    opcode = word & OPCODE_MASK
+    spec = SPECS[opcode]
+    operand = (word >> OPCODE_BITS) & ((1 << spec.b_bits) - 1)
+    _, high = spec.b_range()
+    if operand > high:
+        operand -= 1 << spec.b_bits
+    return Instruction(opcode, operand)
 
 
 def format_bytes(data):
