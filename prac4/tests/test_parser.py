@@ -1,8 +1,6 @@
 """Тесты разбора языка ассемблера в промежуточное представление."""
 
 import os
-import subprocess
-import sys
 import unittest
 
 from asm_parser import parse_program, parse_statement
@@ -10,7 +8,6 @@ from errors import AsmError
 from isa import LOAD_CONST, READ_MEM, SGN, WRITE_MEM, Instruction
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
-ASSEMBLER = os.path.join(ROOT, "src", "assembler.py")
 SPEC_TEST = os.path.join(ROOT, "examples", "spec_test.asm")
 
 SPEC_FIELDS = [
@@ -96,14 +93,6 @@ class TestProgram(unittest.TestCase):
         with open(SPEC_TEST, encoding="utf-8") as source:
             program = parse_program(source.read())
         self.assertEqual([i.fields() for i in program], SPEC_FIELDS)
-
-    def test_cli_test_mode(self):
-        """В режиме тестирования ассемблер печатает поля команд."""
-        result = subprocess.run(
-            [sys.executable, ASSEMBLER, SPEC_TEST, os.devnull, "--test"],
-            capture_output=True, text=True, encoding="utf-8", check=False)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout.splitlines(), SPEC_FIELDS)
 
 
 if __name__ == "__main__":

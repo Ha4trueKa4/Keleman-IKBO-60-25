@@ -61,3 +61,24 @@ class Instruction:
     def fields(self):
         """Вернуть поля в виде строки «A=..., B=...», как в спецификации."""
         return f"A={self.opcode}, B={self.operand}"
+
+
+def encode(instruction):
+    """Перевести команду в 5 байт машинного кода (little-endian).
+
+    Поле B записывается начиная с бита 6; отрицательная константа
+    хранится в дополнительном коде шириной поля B.
+    """
+    mask = (1 << instruction.spec.b_bits) - 1
+    word = instruction.opcode | (instruction.operand & mask) << OPCODE_BITS
+    return word.to_bytes(COMMAND_SIZE, "little")
+
+
+def encode_program(program):
+    """Перевести список команд в машинный код."""
+    return b"".join(encode(instruction) for instruction in program)
+
+
+def format_bytes(data):
+    """Вернуть байты строкой «0xDB, 0xFC, ...», как в спецификации."""
+    return ", ".join(f"0x{byte:02X}" for byte in data)
