@@ -11,7 +11,7 @@ from asm_parser import parse_program
 from errors import VMError
 from isa import LOAD_CONST, READ_MEM, WRITE_MEM, Instruction, decode, encode
 from isa import encode_program
-from vm import VM
+from vm import VM, sign
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 SRC = os.path.join(ROOT, "src")
@@ -74,6 +74,26 @@ class TestCommands(unittest.TestCase):
         self.assertEqual(list(source.values()), list(target.values()))
         self.assertEqual(list(target.values()),
                          [5, -3, 12, 0, 7, 42, -100, 1])
+
+
+class TestSgn(unittest.TestCase):
+    """Унарная операция sgn()."""
+
+    def test_sign_function(self):
+        """sign() возвращает −1, 0 или 1."""
+        self.assertEqual([sign(v) for v in (-5, 0, 9)], [-1, 0, 1])
+
+    def test_sgn_uses_offset(self):
+        """Операнд sgn() берётся по адресу acc + смещение."""
+        machine = run_source("acc = -9; mem[12] = acc; "
+                             "acc = 10; acc = sgn(mem[acc + 2])")
+        self.assertEqual(machine.acc, -1)
+
+    def test_sgn_example(self):
+        """Пример sgn_test.asm сохраняет знаки чисел в ячейки 310..315."""
+        machine = run_source(read_example("sgn_test.asm"))
+        self.assertEqual(list(machine.dump(310, 315).values()),
+                         [-1, 0, 1, -1, 1, 1])
 
 
 class TestErrors(unittest.TestCase):

@@ -8,11 +8,16 @@
 from array import array
 
 from errors import VMError
-from isa import (COMMAND_SIZE, LOAD_CONST, OPCODE_MASK, READ_MEM, WRITE_MEM,
-                 decode)
+from isa import (COMMAND_SIZE, LOAD_CONST, OPCODE_MASK, READ_MEM, SGN,
+                 WRITE_MEM, decode)
 
 DATA_SIZE = 1 << 23
 WORD_TYPE = "i"
+
+
+def sign(value):
+    """Вернуть знак числа: −1 для отрицательных, 0 для нуля, 1 иначе."""
+    return (value > 0) - (value < 0)
 
 
 class VM:
@@ -33,6 +38,7 @@ class VM:
             LOAD_CONST: self.load_const,
             READ_MEM: self.read_mem,
             WRITE_MEM: self.write_mem,
+            SGN: self.sgn,
         }
 
     def check_address(self, address):
@@ -62,6 +68,10 @@ class VM:
         """Запись в память: mem[B] ← acc."""
         self.store(operand, self.acc)
 
+    def sgn(self, operand):
+        """Унарная операция: acc ← sgn(mem[acc + B]), результат −1, 0 или 1."""
+        self.acc = sign(self.load(self.acc + operand))
+
     def fetch(self):
         """Прочитать очередную команду и перевести её в Instruction."""
         raw = self.code[self.pc:self.pc + COMMAND_SIZE]
@@ -75,10 +85,7 @@ class VM:
     def step(self):
         """Выполнить одну команду."""
         instruction = self.fetch()
-        handler = self.handlers.get(instruction.opcode)
-        if handler is None:
-            raise VMError(f"команда {instruction.spec.name} не реализована")
-        handler(instruction.operand)
+        self.handlers[instruction.opcode](instruction.operand)
         self.pc += COMMAND_SIZE
         self.steps += 1
 
